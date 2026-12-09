@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>附录 · 边界与未决项</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="toc">
+  <h2>附录导航</h2>
+  <ol>
+    <li><a href="../main.html">← 返回总览</a></li>
+    <li><a href="sources.html">来源台账</a></li>
+    <li><a href="glossary.html">术语与计费概念</a></li>
+    <li><a href="boundary.html">边界与未决项</a></li>
+  </ol>
+</nav>
+<main>
+
+<header class="page">
+  <h1>附录 · 边界、免责与未决项</h1>
+  <p class="sub">明确本站结论的适用范围、不覆盖的事项，以及后续迭代待办。</p>
+</header>
+
+<section class="card">
+  <h2>适用边界</h2>
+  <ul class="tight">
+    <li>结论面向<b>单进程、低并发、可演示的轻量原型</b>；不适用于高并发、多副本、生产级高可用与合规审计场景。</li>
+    <li>报价为 2026-12-09 公开检索口径，<b>随地域、活动、档位、实名主体资格与政策变动</b>，下单前必须以官方定价页实时报价复核。</li>
+    <li>选型建议为内部研判（C 级），不构成厂商采购推荐、不降本承诺、不承诺上线周期或 ROI。</li>
+    <li>LLM Token 费用归模型厂商，本站云成本估算不含该部分。</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2>安全边界</h2>
+  <ul class="tight">
+    <li>本站口令门为<b>前端演示门槛</b>，不挡源码读取，不等同生产鉴权；敏感内容正式上线须配后端身份体系。</li>
+    <li>公开派生版已做脱敏：不含客户真名、内部路径、会议时分戳与密钥字样；署名中性化为 CHQ。</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2>未决项与后续迭代</h2>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>编号</th><th>类别</th><th>现状 / 待办</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">F-01</td><td>容器化</td><td>当前工程未写 Dockerfile；私有化/云托管部署前需补整包容器化与依赖锁定。</td></tr>
+      <tr><td class="mono">F-02</td><td>数据库</td><td>SQLite 为基线；PostgreSQL 仅仓储层预留，未接驱动；生产切换需评估 RDS/Serverless DB 成本。</td></tr>
+      <tr><td class="mono">F-03</td><td>报价复核</td><td>三家入门档与按量单价为检索区间；正式预算需按选定地域、时段、库存到购买页逐项核价。</td></tr>
+      <tr><td class="mono">F-04</td><td>Serverless 改造</td><td>函数化所需的无状态拆分、外部状态存储、消息流改造尚未实施，仅作可行性判断记录。</td></tr>
+      <tr><td class="mono">F-05</td><td>免备案节点</td><td>香港/海外节点免备案但国内访问质量未实测；演示前需实测链路延迟与稳定性。</td></tr>
+      <tr><td class="mono">F-06</td><td>成本监控</td><td>长期运行的费用告警、用量看板与账单归集方案待补；POC 阶段以基础免费监控为主。</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="card">
+  <h2>迭代记录</h2>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>版本</th><th>日期</th><th>内容</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">v1.0</td><td>2026-12-09</td><td>首版：对象画像、两维度计费、八类模式矩阵、三家报价、13 项收费点、预算区间、选型建议与风险清单。</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<div class="foot">© 2026 CHQ · 内部研究底稿，按需持续迭代</div>
+</main>
+</div>
+<script src="../assets/js/auth.js"></script>
+<script>CHQAuth.requireAuth();</script>
+</body>
+</html>
