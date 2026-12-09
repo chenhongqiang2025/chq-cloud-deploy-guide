@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="CHQ 部署选型与云成本对照 · 受限访问">
+<title>登录 · 部署选型与云成本对照</title>
+<link rel="stylesheet" href="assets/css/site.css">
+<style>
+  body{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;background:
+    radial-gradient(1200px 700px at 20% -10%,rgba(201,162,39,.10),transparent 60%),
+    radial-gradient(1000px 600px at 100% 110%,rgba(183,110,121,.10),transparent 60%),var(--bg);}
+  .login-card{width:360px;max-width:92vw;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:34px 30px;box-shadow:0 24px 70px rgba(0,0,0,.45);}
+  .login-brand{text-align:center;margin-bottom:24px;}
+  .login-logo{width:48px;height:48px;margin:0 auto 14px;border-radius:14px;background:linear-gradient(135deg,var(--gold-light),var(--gold));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;color:#0a0a0f;}
+  .login-brand h1{font-size:1.25rem;font-weight:700;background:linear-gradient(135deg,var(--gold-light),var(--gold),var(--rose));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+  .login-brand p{font-size:.82rem;color:var(--text2);margin-top:6px;}
+  .input-group{margin-bottom:15px;}
+  .input-group label{display:block;font-size:.78rem;color:var(--text3);margin-bottom:6px;}
+  .input-field{width:100%;height:44px;background:var(--card2);border:1px solid var(--border);border-radius:11px;color:var(--text);font-size:14px;padding:0 13px;outline:none;font-family:var(--sans);box-sizing:border-box;}
+  .input-field:focus{border-color:var(--gold);}
+  .login-options{display:flex;align-items:center;justify-content:space-between;margin:4px 0 18px;font-size:.82rem;color:var(--text2);}
+  .login-options label{display:flex;align-items:center;gap:6px;cursor:pointer;}
+  .btn-primary{width:100%;height:44px;border:0;border-radius:11px;background:linear-gradient(135deg,var(--gold-light),var(--gold));color:#0a0a0f;font-size:14px;font-weight:700;cursor:pointer;}
+  .btn-primary:disabled{opacity:.6;cursor:not-allowed;}
+  .err{color:var(--red);font-size:12.5px;margin-top:12px;min-height:18px;text-align:center;}
+  .login-foot{margin-top:22px;text-align:center;font-size:.72rem;color:var(--text3);line-height:1.8;}
+  .spinner{width:18px;height:18px;border:2px solid rgba(10,10,15,.3);border-top-color:#0a0a0f;border-radius:50%;display:inline-block;animation:spin .8s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+</style>
+</head>
+<body>
+  <div class="login-card" id="login-card">
+    <div class="login-brand">
+      <div class="login-logo">C</div>
+      <h1>部署选型与云成本对照</h1>
+      <p>CHQ Cloud Deploy Guide · 内部研究底稿</p>
+    </div>
+    <form class="login-form" id="login-form" autocomplete="off">
+      <div class="input-group">
+        <label for="username">用户名</label>
+        <input type="text" id="username" class="input-field" placeholder="请输入用户名" required autofocus>
+      </div>
+      <div class="input-group">
+        <label for="password">密码</label>
+        <input type="password" id="password" class="input-field" placeholder="请输入密码" required>
+      </div>
+      <div class="login-options">
+        <label><input type="checkbox" id="remember"> 记住我</label>
+      </div>
+      <button type="submit" class="btn-primary" id="login-btn"><span>登 录</span></button>
+      <div class="err" id="gErr"></div>
+    </form>
+    <div class="login-foot">
+      前端演示口令门，非生产鉴权 · © 2026 CHQ
+    </div>
+  </div>
+
+  <script src="assets/js/auth.js"></script>
+  <script>
+    (function(){
+      if (CHQAuth.checkAuth()) { window.location.href = 'main.html'; return; }
+      const form = document.getElementById('login-form');
+      const btn = document.getElementById('login-btn');
+      const err = document.getElementById('gErr');
+      form.addEventListener('submit', async function(e){
+        e.preventDefault();
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value;
+        const remember = document.getElementById('remember').checked;
+        if(!username || !password){ err.textContent = '请输入用户名和密码'; return; }
+        btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>';
+        const result = await CHQAuth.login(username, password, remember);
+        btn.disabled = false; btn.innerHTML = '<span>登 录</span>';
+        if(result.success){ window.location.href = 'main.html'; }
+        else { err.textContent = result.message; }
+      });
+    })();
+  </script>
+</body>
+</html>
