@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="轻量 AI 原型上云：部署模式、计费维度、三家云报价、收费点清单、预算与选型对照">
+<title>部署选型与云成本对照 · CHQ</title>
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+
+<div class="wrap">
+<nav class="toc">
+  <h2>目录</h2>
+  <ol>
+    <li><a href="#s0">00 · 阅读口径与时效</a></li>
+    <li><a href="#s1">01 · 被部署对象画像</a></li>
+    <li><a href="#s2">02 · 两个计费维度</a></li>
+    <li><a href="#s3">03 · 八类部署模式矩阵</a></li>
+    <li><a href="#s4">04 · 三家云服务器报价</a></li>
+    <li><a href="#s5">05 · 逐项收费点清单</a></li>
+    <li><a href="#s6">06 · 域名/备案/证书/监控</a></li>
+    <li><a href="#s7">07 · POC 预算与生产增量</a></li>
+    <li><a href="#s8">08 · 选型建议与场景决策</a></li>
+    <li><a href="#s9">09 · 风险与注意点</a></li>
+    <li><a href="appendix/sources.html">附录 · 官方来源台账</a></li>
+    <li><a href="appendix/glossary.html">附录 · 术语与计费概念</a></li>
+    <li><a href="appendix/boundary.html">附录 · 边界与未决项</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<header class="page">
+  <h1>轻量 AI 原型上云 · 部署模式与云成本对照</h1>
+  <p class="sub">围绕一套「FastAPI 常驻后端 + 本地 SQLite + SSE 实时推送 + 原生静态前端」的轻量原型，梳理可落地的部署形态、计费方式、三家国内云公开报价、逐项收费点与最小预算，并给出按场景的选型建议。</p>
+  <div class="badges">
+    <span class="badge gold">工程版本 v1.0</span>
+    <span class="badge blue">核验时间 2026-12-09</span>
+    <span class="badge">价格为公开检索口径</span>
+    <span class="badge green">内部研究底稿 · 口令访问</span>
+  </div>
+  <div class="notice">口径声明：本站所列云厂商价格、免费额度与计费规则均来自 2026-12-09 公开检索，随地域、活动、档位与政策变动，<b>以各厂商官方定价页实时口径为准</b>；报价为公开事实，选型判断为内部研判，二者分区呈现。本站不承诺任何降本比例、上线周期或 ROI。</div>
+</header>
+
+<!-- 00 -->
+<section class="card" id="s0">
+  <h2>00 · 阅读口径与时效</h2>
+  <p class="sec-desc">先分清三类信息，避免把营销活动价当成长期成本。</p>
+  <div class="kv">
+    <div class="item"><div class="k">D 级 · 外部公开事实</div><div class="v">厂商公开定价、免费额度、计费规则、产品入口；均挂可点击官方/文档链接，见<a href="appendix/sources.html">来源台账</a>。</div></div>
+    <div class="item"><div class="k">C 级 · 内部研判</div><div class="v">模式适配度、场景推荐、风险提示，基于本原型负载特征推导，非厂商承诺。</div></div>
+    <div class="item"><div class="k">时效锚</div><div class="v">检索与核验时间：2026-12-09（UTC+8）；活动价多为首年特惠，续费回归刊例，勿混用。</div></div>
+    <div class="item"><div class="k">适用负载</div><div class="v">单进程、低并发、可演示的轻量原型；高并发、多副本、生产级高可用需另估。</div></div>
+  </div>
+</section>
+
+<!-- 01 -->
+<section class="card" id="s1">
+  <h2>01 · 被部署对象画像</h2>
+  <p class="sec-desc">部署方式与成本首先由负载形态决定。先固定这套原型的技术栈与运行特征。</p>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>层</th><th>选型 / 现状</th><th>运行特征</th></tr></thead>
+    <tbody>
+      <tr><td>后端</td><td class="mono">Python · FastAPI · Uvicorn · sse-starlette</td><td>常驻 Web 进程；REST 接口 + SSE 结构化事件回包。</td></tr>
+      <tr><td>后端依赖</td><td class="mono">Pydantic v2 · httpx · python-dotenv · pytest</td><td>无重型应用服务器；进程即服务。</td></tr>
+      <tr><td>持久化</td><td class="mono">SQLite 单文件（标准库 sqlite3）</td><td>本地文件库；PostgreSQL 仅在配置层预留可替换仓储，当前未接驱动、未启用。</td></tr>
+      <tr><td>前端</td><td class="mono">原生 HTML / CSS / ES Module，无 npm 构建链</td><td>由后端 StaticFiles 托管；无独立静态站构建产物。</td></tr>
+      <tr><td>模型网关</td><td class="mono">OpenAI 兼容端点 · local / llm 双模式</td><td>local 模式零网络调用；llm 模式走外部模型 API，Token 费用归模型厂商，不计入云主机账单。</td></tr>
+      <tr><td>编排/状态</td><td class="mono">自研轻量状态机 · 子代理注册表 · 工具闸门</td><td>会话与编排状态保留在常驻进程内存；无状态外置。</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <h3>负载特征（决定选型的关键四条）</h3>
+  <ul class="tight">
+    <li><b>需要常驻进程</b>：Uvicorn 一直活着接收请求，不是"一次调用结束即销毁"的任务型负载。</li>
+    <li><b>有 SSE 长连接/流式推送</b>：事件随会话持续下发，对执行时长、连接保活有要求。</li>
+    <li><b>本地文件库 + 内存态</b>：SQLite 文件与会话状态绑定在单机实例上。</li>
+    <li><b>低并发演示量级</b>：单实例足够，暂无多副本、弹性扩容、灰度发布需求。</li>
+  </ul>
+  <p class="src">来源：原型工程本地依赖与配置核对（2026-12-08）</p>
+</section>
+
+<!-- 02 -->
+<section class="card" id="s2">
+  <h2>02 · 两个计费维度：运行形态 × 计费方式</h2>
+  <p class="sec-desc">云成本争议常来自把这两个维度混在一起。它们是正交的：先看"实例是否常驻"，再看"怎么付钱"。</p>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>维度</th><th>取值</th><th>含义</th><th>典型产品</th></tr></thead>
+    <tbody>
+      <tr><td rowspan="2"><b>运行形态</b></td><td>常驻执行机</td><td>实例一直存活，进程长期运行；状态可留在内存/本地盘。</td><td>轻量应用服务器、ECS/CVM/HECS、容器集群节点、常驻容器实例</td></tr>
+      <tr><td>无服务器（Serverless）</td><td>事件触发拉起、处理完可回收、可缩容到 0；实例无状态、本地盘临时。</td><td>函数计算 FC/SCF/FunctionGraph、Serverless 应用托管、弹性容器实例</td></tr>
+      <tr><td rowspan="3"><b>计费方式</b></td><td>包年包月（预置）</td><td>先付一段周期，单价低；适合长期稳定在线。</td><td>包年/包月 VM、包年 RDS</td></tr>
+      <tr><td>按需按量（即用即付）</td><td>按实际使用时长/次数/流量计，先使用后付费；闲置不计或计得少。</td><td>按需 VM、函数、按量容器、对象存储、CDN、流量带宽</td></tr>
+      <tr><td>竞价（Spot）</td><td>利用闲置资源，单价低但可被回收；不适合常驻演示。</td><td>竞价实例</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="notice blue">结论（C 级研判）：上一轮清单里，<b>计算/系统盘/公网 IP 属执行机形态</b>，可包年也可按需；<b>对象存储、CDN、流量、请求次数属按量云原生资源</b>，与执行机无关；域名/证书/DNS/监控是订阅或免费项，不随形态变化。本原型 POC 基线走的是「常驻执行机 + 包年包月」，并非 Serverless 弹性即用即付。</div>
+</section>
+
+<!-- 03 -->
+<section class="card" id="s3">
+  <h2>03 · 八类部署模式矩阵</h2>
+  <p class="sec-desc">从常驻虚拟机到纯静态托管，逐类列运行形态、计费、公开报价参考、对本原型的适配度与限制。</p>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>#</th><th>模式</th><th>运行形态</th><th>计费方式</th><th>公开报价参考（2C2G 量级）</th><th>适配本原型</th><th>关键限制</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="mono">A</td><td><b>常驻虚拟机</b><br>轻量 WAS/SAS、ECS/CVM/HECS</td>
+        <td>常驻执行机</td><td>包年包月 / 按需 / 竞价</td>
+        <td>轻量 2C2G：活动首年 68–99 元；续费刊例约 270–459 元/年（详见 04 节）</td>
+        <td><span class="tag green">推荐</span></td>
+        <td>套餐规格固定，后期扩容常需换整套套餐；组网能力弱于标准 ECS。</td>
+      </tr>
+      <tr>
+        <td class="mono">B</td><td><b>容器集群</b><br>ACK / TKE / CCE + 节点池</td>
+        <td>常驻执行机 + 编排</td><td>节点包年/按需 + 集群管理费</td>
+        <td>另加控制面与节点成本，规格越高越贵</td>
+        <td><span class="tag amber">过重</span></td>
+        <td>POC 阶段属过度工程；留到生产多实例、灰度、编排需求出现时再上。</td>
+      </tr>
+      <tr>
+        <td class="mono">C</td><td><b>弹性容器实例</b><br>ECI 等，无节点</td>
+        <td>容器、按秒启停</td><td>按 vCPU·秒 + 内存·秒</td>
+        <td>阿里 ECI：vCPU 0.1764 元/核·时、内存 0.0221 元/GiB·时（经济型更低）；1C2G 常驻约 159 元/月</td>
+        <td><span class="tag amber">可选</span></td>
+        <td>能跑镜像；但若常驻不缩容，按量单价高于包年 VM。</td>
+      </tr>
+      <tr>
+        <td class="mono">D</td><td><b>Serverless 函数</b><br>FC / SCF / FunctionGraph</td>
+        <td>无状态、事件触发、可缩容到 0</td><td>调用次数 + 执行时长(GBs) + 公网流量</td>
+        <td>月 100 万次 + 40 万 GB·秒内多有免费额度；超时后约 1.33 元/百万次、0.00011108 元/GB·秒、出流量约 0.8 元/GB</td>
+        <td><span class="tag red">不建议直接搬</span></td>
+        <td>无状态、请求—响应、执行超时（多为 900s 内）；长连接/SSE 长流、内存态会话、本地 SQLite 均不自然适配，需拆分改造。</td>
+      </tr>
+      <tr>
+        <td class="mono">E</td><td><b>Serverless 应用托管</b><br>CloudBase Run / 云托管类</td>
+        <td>镜像部署，可设最小实例/缩容到 0</td><td>CPU·时 + 内存·时 + 流量 + 构建</td>
+        <td>CPU 0.055 元/核·时、内存 0.032 元/GiB·时、流量 0.8 元/GB、构建 0.05 元/分钟；1C2G 约 0.119 元/时，常驻约 86 元/月</td>
+        <td><span class="tag amber">间歇演示可选</span></td>
+        <td>能跑常驻 Web 服务；常驻不缩容时成本高于包年；需容器镜像。</td>
+      </tr>
+      <tr>
+        <td class="mono">F</td><td><b>纯静态托管</b><br>Pages / 对象存储静态站 + CDN</td>
+        <td>仅静态文件</td><td>存储 + 下行流量</td>
+        <td>极低</td>
+        <td><span class="tag red">跑不了后端</span></td>
+        <td>无法运行 Python 进程、服务端读写、SSE、Agent 编排与模型调用；现有 Pages 上仅为静态讲解站。</td>
+      </tr>
+      <tr>
+        <td class="mono">G</td><td><b>本地 / 私有化执行机</b><br>客户内网机器或笔记本</td>
+        <td>常驻执行机</td><td>零云费，仅硬件/电费</td>
+        <td>0 元云支出</td>
+        <td><span class="tag green">离线备选</span></td>
+        <td>现场环境依赖需打包隔离；建议补 Dockerfile 整包容器化。</td>
+      </tr>
+      <tr>
+        <td class="mono">H</td><td><b>海外第三方托管</b><br>Render / Railway / Fly.io / Vercel</td>
+        <td>混合</td><td>免费额度小 + 按量</td>
+        <td>免费层有限，超额按量</td>
+        <td><span class="tag amber">仅备选</span></td>
+        <td>国内访问偏慢、稳定性受链路影响；长连接/规格有平台限制。</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="src">来源：阿里云 ECI / 函数计算定价、腾讯云 SCF 计费示例、华为 FunctionGraph 成本规划、CloudBase Run 购买指南、微信云托管定价；链接见<a href="appendix/sources.html">附录台账</a>。</p>
+</section>
+
+<!-- 04 -->
+<section class="card" id="s4">
+  <h2>04 · 三家国内云服务器报价对照（2C2G 量级）</h2>
+  <p class="sec-desc">面向轻量 POC 的入门档；活动价与刊例价分列，避免把首年特惠当成续费成本。</p>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>厂商</th><th>机型/套餐</th><th>首年活动参考</th><th>续费 / 刊例参考</th><th>带宽 / 流量</th><th>备注</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>阿里云</b></td>
+        <td class="mono">轻量通用型 2C2G / 40G ESSD</td>
+        <td>38（秒杀）/ 68 / 99 元/年</td>
+        <td>约 459 元/年</td>
+        <td>200M 峰值、不限流量；或 4M / 300G 月流量档</td>
+        <td>秒杀限纯新用户；活动价次年不延续；轻量仅包年包月，多数不支持单独升降配。</td>
+      </tr>
+      <tr>
+        <td><b>腾讯云</b></td>
+        <td class="mono">轻量入门型 2C2G / 40G / 2M / 100G</td>
+        <td>68 元/年</td>
+        <td>35 元/月、357 元/年</td>
+        <td>2M 带宽 + 100G 月流量</td>
+        <td>锐驰型 2C2G/200M 无限流量 45 元/月、459 元/年；另有 4M/300G 活动 99 元/年档。</td>
+      </tr>
+      <tr>
+        <td><b>华为云</b></td>
+        <td class="mono">HECS 耀云 2C2G / 40G / 1M</td>
+        <td>约 81 元首年（新用户）</td>
+        <td>约 270 元/年</td>
+        <td>1M、不限流量</td>
+        <td>标准 ECS 支持包年/包月、按需、竞价三种模式；公网 IP 与带宽按项另计。</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="notice">提示：上表为公开检索的入门档参考区间，不同地域、库存、活动与实名主体资格会改变实际价格；下单前以购买页实时报价为准。ECS/CVM/HECS 标准机型还会把计算、系统盘、公网 IP、带宽拆开计费，详见 05 节。</div>
+  <h3>官方产品入口</h3>
+  <ul class="tight">
+    <li>阿里云轻量应用服务器：<a href="https://www.aliyun.com/product/swas" target="_blank" rel="noopener">aliyun.com/product/swas</a></li>
+    <li>腾讯云轻量应用服务器：<a href="https://cloud.tencent.com/product/lighthouse" target="_blank" rel="noopener">cloud.tencent.com/product/lighthouse</a></li>
+    <li>华为云弹性云服务器 ECS：<a href="https://www.huaweicloud.com/product/ecs.html" target="_blank" rel="noopener">huaweicloud.com/product/ecs</a></li>
+  </ul>
+</section>
+
+<!-- 05 -->
+<section class="card" id="s5">
+  <h2>05 · 逐项收费点清单（是否需要、怎么计）</h2>
+  <p class="sec-desc">把一台会上云的服务会被拆成哪些收费项逐项列清，并标注 POC 阶段是否需要。</p>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>#</th><th>收费项</th><th>计费方式</th><th>公开单价 / 规则参考</th><th>POC 阶段</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><b>计算（CPU+内存）</b></td><td>轻量打包；标准 ECS 按需/包年/竞价</td><td>见 04 节三家 2C2G 档位</td><td><span class="tag green">需要</span> 一台 2C2G</td></tr>
+      <tr><td>2</td><td><b>系统盘（块存储）</b></td><td>随实例包年/按需</td><td>轻量套餐自带 40–50G；标准机型单独购买云硬盘</td><td><span class="tag green">需要</span> 套餐自带</td></tr>
+      <tr><td>3</td><td><b>公网带宽</b></td><td>按带宽 Mbps 包月，或按流量 GB</td><td>轻量含峰值带宽 + 月流量包；超出流量包单独计费</td><td><span class="tag green">需要</span> 套餐内含</td></tr>
+      <tr><td>4</td><td><b>公网 IP（EIP）</b></td><td>绑定包月免保有费；按需收保有费</td><td>轻量套餐自带；标准 ECS 视计费模式</td><td><span class="tag green">需要</span> 套餐自带</td></tr>
+      <tr><td>5</td><td><b>域名</b></td><td>注册首年 + 每年续费</td><td>.cn 首年 30–39、续费 38–42；.com 首年 77–90、续费 90–99（元/年）</td><td><span class="tag amber">绑域名才需要</span> 先用 IP 可暂缓</td></tr>
+      <tr><td>6</td><td><b>ICP 备案</b></td><td>备案本身免费；域名/服务器照常收费</td><td>内地服务器绑域名必须备案，周期约 1–3 周；香港/海外节点免备案</td><td><span class="tag amber">内地绑域名才需要</span></td></tr>
+      <tr><td>7</td><td><b>SSL 证书（HTTPS）</b></td><td>免费 DV 短期；付费 OV/EV 按年</td><td>免费 DV 多为 90 天有效期、单域名；付费证书数百元/年起</td><td><span class="tag green">需要</span> 免费 DV 够用</td></tr>
+      <tr><td>8</td><td><b>DNS 解析</b></td><td>免费套餐够用</td><td>各厂免费解析版；高阶解析付费</td><td><span class="tag green">需要</span> 免费</td></tr>
+      <tr><td>9</td><td><b>云监控</b></td><td>基础监控免费额度内</td><td>基础指标免费；高级告警/日志另计</td><td><span class="tag green">需要</span> 免费</td></tr>
+      <tr><td>10</td><td><b>对象存储 OSS/COS/OBS</b></td><td>存储 GB·月 + 外网流出 GB + 请求次数</td><td>标准存储约 0.09–0.139 元/GB·月；流出约 0.25–0.5 元/GB；请求小额且有免费额度</td><td><span class="tag gray">不需要</span> SQLite 本地库足够</td></tr>
+      <tr><td>11</td><td><b>CDN 加速</b></td><td>下行流量 GB + 回源流量 GB</td><td>约 0.2–0.5 元/GB 量级</td><td><span class="tag gray">不需要</span> 页面小</td></tr>
+      <tr><td>12</td><td><b>云数据库 RDS</b></td><td>实例规格包月/包年；另有 Serverless 弹性档</td><td>最小规格数百至千元/年起（以官方页为准）</td><td><span class="tag gray">不需要</span> SQLite 基线；生产再换</td></tr>
+      <tr><td>13</td><td><b>快照/备份、WAF/高防、日志服务、负载均衡</b></td><td>快照按存储 GB；安全/日志/LB 另购</td><td>视规格与用量；多为生产对外才配</td><td><span class="tag gray">不需要</span> 本地定期导出备份即可</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="notice red">另算一笔：<b>LLM Token 费用</b>归模型厂商，按 token 计费，不计入云主机账单；local 规则闭环模式下不产生该费用。</div>
+</section>
+
+<!-- 06 -->
+<section class="card" id="s6">
+  <h2>06 · 域名 / 备案 / 证书 / DNS / 监控 / 备份专项</h2>
+  <div class="kv">
+    <div class="item"><div class="k">域名要不要花钱</div><div class="v">要，但很便宜。.cn 首年约 30 元、续费约 38 元；.com 首年约 77–90 元、续费约 90–99 元。不绑域名、直接用公网 IP 演示可暂缓。</div></div>
+    <div class="item"><div class="k">备案</div><div class="v">备案动作免费，但内地节点绑域名必须先备案，审核周期以管局为准；选香港/海外节点可免备案，国内访问偏慢。</div></div>
+    <div class="item"><div class="k">证书</div><div class="v">免费 DV 证书够演示用，多为 90 天、单域名、需续期；正式企业身份再上付费 OV/EV。</div></div>
+    <div class="item"><div class="k">DNS 解析</div><div class="v">各厂免费解析套餐可满足单域名指向；付费高阶解析面向大规模/智能解析场景。</div></div>
+    <div class="item"><div class="k">监控与记录</div><div class="v">基础主机监控、进程/端口状态在免费额度内；长期日志留存、告警看板、审计检索才需另购日志服务。POC 用库表审计 + 本地日志即可。</div></div>
+    <div class="item"><div class="k">备份</div><div class="v">云硬盘快照按存储 GB 计费；POC 阶段定期把 SQLite 文件导出备份到本地即可，不必购快照服务。</div></div>
+  </div>
+</section>
+
+<!-- 07 -->
+<section class="card" id="s7">
+  <h2>07 · POC 最小预算与生产增量清单</h2>
+  <p class="sec-desc">按最轻量演示负载估算；不含 RDS、对象存储、CDN、付费证书、安全加固与 LLM Token。</p>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>周期</th><th>构成</th><th>参考区间</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td><b>首年</b></td><td>服务器活动档 68–99 元 + 域名（.cn 约 30 / .com 约 77–88 元）</td><td><span class="tag green">约 100–190 元</span></td><td>证书、DNS、基础监控、备案免费；活动价限新客资格。</td></tr>
+      <tr><td><b>续费年</b></td><td>服务器刊例 270–459 元 + 域名续费 38–99 元</td><td><span class="tag amber">约 310–560 元</span></td><td>活动价不延续，按刊例估算；实际以续费页为准。</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <h3>转正式对外才需要加的项（现在先记着，不用掏）</h3>
+  <ul class="tight">
+    <li><b>云数据库 RDS</b>：脱离 SQLite，最小规格起步数百至千元/年起；可选 Serverless DB 弹性档按量伸缩。</li>
+    <li><b>对象存储</b>：存附件/图片，按 GB·月 + 外网流出流量计费。</li>
+    <li><b>CDN</b>：访问量大、多地域分发才上，按下行 + 回源流量计费。</li>
+    <li><b>付费 OV 证书</b>：企业身份认证，数百元/年起。</li>
+    <li><b>WAF / 主机安全 / DDoS 高防</b>：公网暴露给外部用户时再评估。</li>
+    <li><b>日志服务</b>：长期留存审计日志、告警看板、检索分析时再购。</li>
+    <li><b>带宽升级 / 流量包 / 负载均衡</b>：多实例、高并发时涉及。</li>
+  </ul>
+</section>
+
+<!-- 08 -->
+<section class="card" id="s8">
+  <h2>08 · 选型建议与场景决策</h2>
+  <p class="sec-desc">C 级内部研判，基于本原型"常驻进程 + SSE + 本地库 + 低并发"的负载特征。</p>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>场景</th><th>推荐模式</th><th>理由</th></tr></thead>
+    <tbody>
+      <tr><td>内部演示 / 给客户看闭环</td><td><span class="tag green">A 常驻轻量 VM，包年包月</span></td><td>最稳、最便宜，SSE 与常驻进程零改造。</td></tr>
+      <tr><td>演示间歇进行、想用就停</td><td><span class="tag amber">E 云托管 / C 弹性容器实例</span></td><td>最小实例设 0、按需拉起；注意常驻不缩容时反而更贵。</td></tr>
+      <tr><td>离线 / 客户内网交付</td><td><span class="tag green">G 本地执行机</span></td><td>整包容器化（补 Dockerfile），避免现场环境依赖。</td></tr>
+      <tr><td>生产多实例 / 灰度 / 编排</td><td><span class="tag">B 容器集群</span></td><td>出现多副本、发布编排需求时再上，POC 不必提前背这套成本。</td></tr>
+      <tr><td>函数计算 D</td><td><span class="tag red">本期不选</span></td><td>需把后端拆成无状态 API + 外部状态存储 + 消息流，属改造工程，POC 阶段 ROI 低。</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <h3>为什么不建议本期上 Serverless 函数</h3>
+  <ul class="tight">
+    <li><b>SSE 长连接/流式推送</b>：函数按单次请求计费，空闲连接会被平台断开；长流需特定 Web Function 支持，且限语言、规格、区域。</li>
+    <li><b>内存态会话与编排</b>：实例销毁后状态丢失，需外挂数据库/缓存重构。</li>
+    <li><b>本地 SQLite 文件</b>：函数本地盘临时、不可持久化，必须换成托管数据库。</li>
+    <li><b>冷启动链</b>：多 Agent 串行调用会叠加初始化延迟。</li>
+  </ul>
+</section>
+
+<!-- 09 -->
+<section class="card" id="s9">
+  <h2>09 · 风险与注意点</h2>
+  <ul class="tight">
+    <li><b>首年活动价 ≠ 续费价</b>：三家续费都回到刊例档；长期使用优先包年包月，比按需便宜。</li>
+    <li><b>按量常驻未必省钱</b>：函数/容器实例若一直不缩容，累计单价常高于包年 VM；演示型负载优先包年。</li>
+    <li><b>流量费在所有模式下单独计</b>：Demo 页面小、流量可忽略；对外分发后要关注下行/流出流量。</li>
+    <li><b>国内备案周期</b>：内地节点绑域名要先备案；赶演示可先用 IP 或选免备案节点，但后者国内访问质量下降。</li>
+    <li><b>免费额度每月清零</b>：函数的调用次数与 GB·秒免费额度按自然月重置，不累积。</li>
+    <li><b>前端门不等于安全边界</b>：口令门仅演示门槛，不挡源码读取；正式敏感内容需后端鉴权。</li>
+  </ul>
+</section>
+
+<div class="foot">
+  <b>数据来源：</b>阿里云 / 腾讯云 / 华为云公开定价与文档（2026-12-09 检索，详见附录来源台账）<br>
+  价格随地域、活动、档位变动，以官方定价页为准 · © 2026 CHQ · 内部研究底稿，持续迭代
+</div>
+
+</main>
+</div>
+
+<script src="assets/js/auth.js"></script>
+<script>CHQAuth.requireAuth();</script>
+<script src="assets/js/nav.js"></script>
+</body>
+</html>
