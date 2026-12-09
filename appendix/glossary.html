@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>附录 · 术语与计费概念</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<div class="wrap">
+<nav class="toc">
+  <h2>附录导航</h2>
+  <ol>
+    <li><a href="../main.html">← 返回总览</a></li>
+    <li><a href="sources.html">来源台账</a></li>
+    <li><a href="glossary.html">术语与计费概念</a></li>
+    <li><a href="boundary.html">边界与未决项</a></li>
+  </ol>
+</nav>
+<main>
+
+<header class="page">
+  <h1>附录 · 术语与计费概念</h1>
+  <p class="sub">对照阅读正文时容易混淆的计费与部署概念，统一口径。</p>
+</header>
+
+<section class="card">
+  <h2>部署形态</h2>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>术语</th><th>解释</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">常驻执行机</td><td>一台一直存活的虚拟机或容器，进程长期运行；可在内存/本地盘保留状态。</td></tr>
+      <tr><td class="mono">Serverless / 无服务器</td><td>不必管理服务器，平台按事件拉起实例、处理完回收；实例无状态、本地盘临时，可缩容到 0。</td></tr>
+      <tr><td class="mono">轻量应用服务器</td><td>CPU/内存/系统盘/峰值带宽/流量打包售卖的固定套餐 VPS，价格低、扩容受限。</td></tr>
+      <tr><td class="mono">标准 ECS / CVM / ECS</td><td>可自由配规格、带宽、磁盘的云服务器，计算与网络分项计费，组网能力更强。</td></tr>
+      <tr><td class="mono">弹性容器实例 ECI</td><td>无需节点的容器实例，按 vCPU/内存秒级计费，可独立启停。</td></tr>
+      <tr><td class="mono">容器集群</td><td>K8s 类编排平台，节点池常驻 + 控制面，支持多副本、灰度、服务发现；成本与复杂度更高。</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="card">
+  <h2>计费方式</h2>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>术语</th><th>解释</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">包年包月（预置）</td><td>预付一段周期，单价较低，适合长期稳定在线；退订/降配受规则限制。</td></tr>
+      <tr><td class="mono">按需按量（即用即付）</td><td>按实际使用时长、次数、流量计费，先使用后付费；闲置成本低，但长期常驻单价常高于包年。</td></tr>
+      <tr><td class="mono">竞价 / Spot</td><td>利用厂商闲置资源，单价低但可被随时回收，不适合常驻演示。</td></tr>
+      <tr><td class="mono">按带宽计费</td><td>按购买的公网带宽 Mbps 包月，与实际流量多少无关。</td></tr>
+      <tr><td class="mono">按流量计费</td><td>按公网流出数据量 GB 计费，带宽峰值受平台限制；流量小更划算。</td></tr>
+      <tr><td class="mono">GB·秒（GBs）</td><td>函数计算时长单位：内存 1GB 运行 1 秒 = 1 GB·秒；与内存规格和时长相乘。</td></tr>
+      <tr><td class="mono">CU（计算单元）</td><td>部分平台的统一计量单元，折算 vCPU、内存、调用次数、磁盘等用量。</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="card">
+  <h2>网络与安全项</h2>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>术语</th><th>解释</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">EIP 弹性公网 IP</td><td>绑定到实例的公网 IP；包月绑定通常免保有费，按需模式可能收 IP 保有费。</td></tr>
+      <tr><td class="mono">ICP 备案</td><td>内地节点使用域名提供网站服务前必须完成的登记，备案动作免费，审核需周期。</td></tr>
+      <tr><td class="mono">DV / OV / EV 证书</td><td>SSL 证书类型：DV 仅校验域名（免费、短期）；OV 校验企业身份；EV 增强验证，兼容性与价格依次提高。</td></tr>
+      <tr><td class="mono">CDN</td><td>内容分发网络，就近缓存静态资源；按下行流量 + 回源流量计费。</td></tr>
+      <tr><td class="mono">WAF / DDoS 高防</td><td>Web 应用防火墙与流量清洗防护，公网对外暴露时按需评估，POC 一般不需要。</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<div class="foot">© 2026 CHQ · 术语口径以各厂商官方文档为准</div>
+</main>
+</div>
+<script src="../assets/js/auth.js"></script>
+<script>CHQAuth.requireAuth();</script>
+</body>
+</html>
